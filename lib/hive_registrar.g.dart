@@ -7,12 +7,14 @@ import 'package:todo/data.dart';
 
 extension HiveRegistrar on HiveInterface {
   void registerAdapters() {
+    registerAdapter(PriorityAdapter());
     registerAdapter(TaskAdapter());
   }
 }
 
 extension IsolatedHiveRegistrar on IsolatedHiveInterface {
   void registerAdapters() {
+    registerAdapter(PriorityAdapter());
     registerAdapter(TaskAdapter());
   }
 }

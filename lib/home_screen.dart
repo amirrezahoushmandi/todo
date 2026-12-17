@@ -13,13 +13,17 @@ class HomeScreen extends StatelessWidget {
     final box = Hive.box<Task>(taskBoxName);
     return Scaffold(
       appBar: AppBar(
-        title: Text('To do List'),
-        backgroundColor: Colors.white,
+        backgroundColor: Color(0xff5C0AFF),
+        title: Text('To do List', style: TextStyle(color: Colors.white)),
         elevation: 0,
       ),
-     floatingActionButton: FloatingActionButton.extended(onPressed: () {
-       Navigator.of(context).push(MaterialPageRoute(builder: (context) => EditTaskScreen()));
-     }, label:Text('Add New Task')),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          Navigator.of(context)
+              .push(MaterialPageRoute(builder: (context) => EditTaskScreen()));
+        },
+        label: Text('Add New Task'),
+      ),
       body: ListView.builder(
         itemCount: box.values.length,
         itemBuilder: (context, index) {
