@@ -7,6 +7,7 @@ const String taskBoxName = 'tasks';
 void main() async {
   await Hive.initFlutter();
   Hive.registerAdapter(TaskAdapter());
+  Hive.registerAdapter(PriorityAdapter());
   await Hive.openBox<Task>(taskBoxName);
   runApp(const MyApp());
 }
