@@ -1,41 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:todo/data.dart';
+import 'package:todo/edit_task_screen.dart';
+
+import 'main.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.primaryTextColor});
-
-  final Color primaryTextColor;
+  const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final themeData = Theme.of(context);
-
+    final box = Hive.box<Task>(taskBoxName);
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {},
-        icon: const Icon(Icons.add),
-        label: Text('Add New Task'),
+      appBar: AppBar(
+        title: Text('To do List'),
+        backgroundColor: Colors.white,
+        elevation: 0,
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Container(
-              height: 102,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    themeData.colorScheme.primary,
-                    themeData.colorScheme.primaryContainer,
-                  ],
-                ),
-              ),
-              child: Column(
-                children: [
-                  Row(children: [Text('To Do List')]),
-                ],
-              ),
-            ),
-          ],
-        ),
+     floatingActionButton: FloatingActionButton.extended(onPressed: () {
+       Navigator.of(context).push(MaterialPageRoute(builder: (context) => EditTaskScreen()));
+     }, label:Text('Add New Task')),
+      body: ListView.builder(
+        itemCount: box.values.length,
+        itemBuilder: (context, index) {
+          return Container(child: Text(box.values.toList()[index].naem));
+        },
       ),
     );
   }
