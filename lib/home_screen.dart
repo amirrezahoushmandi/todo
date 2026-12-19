@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:hive_ce_flutter/adapters.dart';
@@ -12,8 +13,9 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final box = Hive.box<Task>(taskBoxName);
+    final themeData = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text('To do List'), elevation: 0),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           Navigator.of(context)
@@ -21,16 +23,137 @@ class HomeScreen extends StatelessWidget {
         },
         label: Text('Add New Task'),
       ),
-      body: ValueListenableBuilder<Box<Task>>(
-        valueListenable: box.listenable(),
-        builder: (context, box, child) {
-          return ListView.builder(
-            itemCount: box.values.length,
-            itemBuilder: (context, index) {
-              return Container(child: Text(box.values.toList()[index].naem));
-            },
-          );
-        },
+      body: SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    themeData.colorScheme.primary,
+                    themeData.colorScheme.primaryContainer,
+                  ],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(33, 40, 33, 20),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'To Do List',
+                          style: themeData.textTheme.headlineSmall?.copyWith(
+                            color: Colors.white,
+                          ),
+                        ),
+                        Icon(Icons.share, color: Colors.white),
+                      ],
+                    ),
+                    SizedBox(height: 15),
+                    Container(
+                      height: 43,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(30),
+                        color: Colors.white,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 20,
+                          ),
+                        ],
+                      ),
+                      child: TextField(
+                        decoration: InputDecoration(
+                          hintText: 'Search tasks...',
+                          hintStyle: TextStyle(color: Colors.grey.shade500),
+                          border: InputBorder.none,
+                          prefixIcon: Icon(
+                            Icons.search,
+                            color: Colors.grey.shade500,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Expanded(
+              child: ValueListenableBuilder<Box<Task>>(
+                valueListenable: box.listenable(),
+                builder: (context, box, child) {
+                  final tasks = box.values.toList();
+
+                  return ListView.builder(
+                    padding: EdgeInsets.fromLTRB(16, 16, 16, 100),
+                    itemCount: tasks.length + 1,
+                    itemBuilder: (context, index) {
+                      if (index == 0) {
+                        return Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: Text(
+                                    'Today',
+                                    style: themeData.textTheme.bodyLarge,
+                                  ),
+                                ),
+                                Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.deepPurpleAccent,
+                                    borderRadius: BorderRadius.circular(1.0),
+                                  ),
+                                  width: 70,
+                                  height: 3,
+                                  margin: EdgeInsets.only(top: 2),
+                                ),
+                              ],
+                            ),
+                            MaterialButton(
+                              onPressed: () async {
+                                await box.clear();
+                              },
+
+                              color: Color(0xffEAEFF5),
+                              elevation: 0,
+                              child: Row(
+                                spacing: 8,
+                                children: [
+                                  const Text(
+                                    'Delete All',
+                                    style: TextStyle(
+                                      color: Color.fromARGB(255, 146, 155, 163),
+                                    ),
+                                  ),
+                                  Icon(
+                                    Icons.delete,
+                                    color: Color.fromARGB(255, 146, 155, 163),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        );
+                      } else {
+                        return ListTile(title: Text(tasks[index - 1].naem));
+                      }
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

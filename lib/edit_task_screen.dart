@@ -9,6 +9,7 @@ class EditTaskScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text('Edit Task')),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           final task = Task();
@@ -17,7 +18,7 @@ class EditTaskScreen extends StatelessWidget {
           if (task.isInBox) {
             task.save();
           } else {
-            final Box<Task> box =Hive.box(taskBoxName);
+            final Box<Task> box = Hive.box(taskBoxName);
             box.add(task);
           }
           task.save();
