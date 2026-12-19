@@ -12,6 +12,8 @@ void main() async {
   runApp(const MyApp());
 }
 
+const Color primayColor = Color.fromARGB(255, 76, 127, 255);
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -22,12 +24,20 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
+        floatingActionButtonTheme: FloatingActionButtonThemeData(
+          backgroundColor: primayColor,
+        ),
         colorScheme: ColorScheme.light(
-          primary: Color.fromARGB(255, 76, 127, 255),
+          primary: primayColor,
           primaryContainer: Color(0xff5C0AFF),
           background: Color(0xffF3F5F8),
           onSurface: primaryTextColor,
           onBackground: secondaryTextColor,
+        ),
+        appBarTheme: AppBarTheme(
+          backgroundColor: primayColor,
+          titleTextStyle: TextStyle(color: Colors.white, fontSize: 20),
+          iconTheme: IconThemeData(color: Colors.white),
         ),
       ),
 
@@ -35,5 +45,3 @@ class MyApp extends StatelessWidget {
     );
   }
 }
-
-

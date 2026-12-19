@@ -13,11 +13,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final box = Hive.box<Task>(taskBoxName);
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Color(0xff5C0AFF),
-        title: Text('To do List', style: TextStyle(color: Colors.white)),
-        elevation: 0,
-      ),
+      appBar: AppBar(title: Text('To do List'), elevation: 0),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           Navigator.of(context)
