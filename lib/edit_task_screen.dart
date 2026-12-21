@@ -12,17 +12,19 @@ class EditTaskScreen extends StatelessWidget {
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
-          final task = Task();
-          task.naem = controller.text;
-          task.priority = Priority.low;
-          if (task.isInBox) {
+          if (controller.text.isNotEmpty) {
+            final task = Task();
+            task.naem = controller.text;
+            task.priority = Priority.low;
+            if (task.isInBox) {
+              task.save();
+            } else {
+              final Box<Task> box = Hive.box(taskBoxName);
+              box.add(task);
+            }
             task.save();
-          } else {
-            final Box<Task> box = Hive.box(taskBoxName);
-            box.add(task);
+            Navigator.of(context).pop();
           }
-          task.save();
-          Navigator.of(context).pop();
         },
         label: Text('Save Changes'),
       ),

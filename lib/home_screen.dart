@@ -1,3 +1,5 @@
+// ignore_for_file: unused_element
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_ce/hive.dart';
@@ -90,7 +92,10 @@ class HomeScreen extends StatelessWidget {
                 builder: (context, box, child) {
                   final tasks = box.values.toList();
 
-                  return ListView.builder(
+                  return ListView.separated(
+                    separatorBuilder: (context, index) {
+                      return SizedBox(height: 20);
+                    },
                     padding: EdgeInsets.fromLTRB(16, 16, 16, 100),
                     itemCount: tasks.length + 1,
                     itemBuilder: (context, index) {
@@ -121,7 +126,13 @@ class HomeScreen extends StatelessWidget {
                             ),
                             MaterialButton(
                               onPressed: () async {
-                                await box.clear();
+                                final tasksToDelete = box.values
+                                    .where((task) => !task.isCompleted)
+                                    .toList();
+
+                                for (final task in tasksToDelete) {
+                                  await task.delete();
+                                }
                               },
 
                               color: Color(0xffEAEFF5),
@@ -145,7 +156,12 @@ class HomeScreen extends StatelessWidget {
                           ],
                         );
                       } else {
-                        return ListTile(title: Text(tasks[index - 1].naem));
+                        final task = tasks[index - 1];
+                        return TaskWidget(
+                          task: task,
+                          box: box,
+                          taskIndex: index - 1,
+                        );
                       }
                     },
                   );
@@ -154,6 +170,47 @@ class HomeScreen extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class TaskWidget extends StatelessWidget {
+  const TaskWidget({
+    super.key,
+    required this.task,
+    required this.box,
+    required this.taskIndex,
+  });
+
+  final Task task;
+  final Box<Task> box;
+  final int taskIndex;
+
+  @override
+  Widget build(BuildContext context) {
+    ThemeData themeData = Theme.of(context);
+
+    return Container(
+      height: 84,
+      decoration: BoxDecoration(
+        color: themeData.colorScheme.surface,
+        borderRadius: BorderRadius.circular(8),
+        boxShadow: [
+          BoxShadow(blurRadius: 20, color: Colors.black.withOpacity(0.2)),
+        ],
+      ),
+      child: Row(
+        children: [
+          Checkbox(
+            value: task.isCompleted,
+            onChanged: (value) async {
+              task.isCompleted = value ?? false;
+              await task.save();
+            },
+          ),
+          Expanded(child: Text(task.naem, style: TextStyle(fontSize: 13))),
+        ],
       ),
     );
   }
