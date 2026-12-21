@@ -7,8 +7,13 @@ class EditTaskScreen extends StatelessWidget {
   final TextEditingController controller = TextEditingController();
   @override
   Widget build(BuildContext context) {
+    final ThemeData themeData = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text('Edit Task')),
+      backgroundColor: themeData.colorScheme.surface,
+      appBar: AppBar(
+        foregroundColor: themeData.colorScheme.onSurface,
+        title: Text('Edit Task'),
+      ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
@@ -26,15 +31,20 @@ class EditTaskScreen extends StatelessWidget {
             Navigator.of(context).pop();
           }
         },
-        label: Text('Save Changes'),
+        label: Row(
+          children: [Text('Save Changes'), Icon(Icons.check, size: 20)],
+        ),
       ),
-      body: Column(
-        children: [
-          TextField(
-            controller: controller,
-            decoration: InputDecoration(label: Text('add a task today')),
-          ),
-        ],
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            TextField(
+              controller: controller,
+              decoration: InputDecoration(label: Text('Add a task today')),
+            ),
+          ],
+        ),
       ),
     );
   }

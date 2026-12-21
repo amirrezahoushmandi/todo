@@ -1,5 +1,7 @@
 // ignore_for_file: unused_element
 
+import 'dart:ui';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_ce/hive.dart';
@@ -23,7 +25,7 @@ class HomeScreen extends StatelessWidget {
           Navigator.of(context)
               .push(MaterialPageRoute(builder: (context) => EditTaskScreen()));
         },
-        label: Text('Add New Task'),
+        label: Row(children: [Text('Add New Task'), Icon(Icons.add)]),
       ),
       body: SafeArea(
         top: false,
@@ -196,9 +198,6 @@ class TaskWidget extends StatelessWidget {
       decoration: BoxDecoration(
         color: themeData.colorScheme.surface,
         borderRadius: BorderRadius.circular(8),
-        boxShadow: [
-          BoxShadow(blurRadius: 20, color: Colors.black.withOpacity(0.2)),
-        ],
       ),
       child: Row(
         children: [
@@ -209,7 +208,17 @@ class TaskWidget extends StatelessWidget {
               await task.save();
             },
           ),
-          Expanded(child: Text(task.naem, style: TextStyle(fontSize: 13))),
+          Expanded(
+            child: Text(
+              task.naem,
+              style: TextStyle(
+                fontSize: 13,
+                decoration: task.isCompleted
+                    ? TextDecoration.lineThrough
+                    : TextDecoration.none,
+              ),
+            ),
+          ),
         ],
       ),
     );
