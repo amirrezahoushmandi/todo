@@ -8,16 +8,29 @@ import 'package:hive_ce/hive.dart';
 import 'package:hive_ce_flutter/adapters.dart';
 import 'package:todo/data.dart';
 import 'package:todo/edit_task_screen.dart';
+import 'package:todo/trash%20Screen.dart';
 
 import 'main.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  bool get hasSelectedTasks {
+    final box = Hive.box<Task>(taskBoxName);
+
+    return box.values.any((task) => task.isCompleted && !task.isDeleted);
+  }
 
   @override
   Widget build(BuildContext context) {
     final box = Hive.box<Task>(taskBoxName);
     final themeData = Theme.of(context);
+
     return Scaffold(
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: FloatingActionButton.extended(
@@ -55,7 +68,24 @@ class HomeScreen extends StatelessWidget {
                             color: Colors.white,
                           ),
                         ),
-                        Icon(Icons.share, color: Colors.white),
+                        Row(
+                          children: [
+                            IconButton(
+                              onPressed: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => const TrashScreen(),
+                                  ),
+                                );
+                              },
+                              icon: const Icon(
+                                Icons.delete_outline,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const Icon(Icons.share, color: Colors.white),
+                          ],
+                        ),
                       ],
                     ),
                     SizedBox(height: 15),
@@ -92,7 +122,9 @@ class HomeScreen extends StatelessWidget {
               child: ValueListenableBuilder<Box<Task>>(
                 valueListenable: box.listenable(),
                 builder: (context, box, child) {
-                  final tasks = box.values.toList();
+                  final tasks = box.values
+                      .where((task) => !task.isDeleted)
+                      .toList();
 
                   return ListView.separated(
                     separatorBuilder: (context, index) {
@@ -128,29 +160,45 @@ class HomeScreen extends StatelessWidget {
                             ),
                             MaterialButton(
                               onPressed: () async {
-                                final tasksToDelete = box.values
-                                    .where((task) => !task.isCompleted)
-                                    .toList();
+                                if (!hasSelectedTasks) {
+                                  for (final task in tasks) {
+                                    task.isCompleted = true;
+                                    await task.save();
+                                  }
+                                } else {
+                                  final tasksToDelete = box.values
+                                      .where(
+                                        (task) =>
+                                            task.isCompleted && !task.isDeleted,
+                                      )
+                                      .toList();
 
-                                for (final task in tasksToDelete) {
-                                  await task.delete();
+                                  for (final task in tasksToDelete) {
+                                    task.isDeleted = true;
+                                    await task.save();
+                                  }
                                 }
                               },
-
                               color: Color(0xffEAEFF5),
-                              elevation: 0,
+                              elevation: 2,
                               child: Row(
                                 spacing: 8,
                                 children: [
-                                  const Text(
-                                    'Delete All',
+                                  Text(
+                                    hasSelectedTasks ? 'Delete' : 'Select All',
                                     style: TextStyle(
-                                      color: Color.fromARGB(255, 146, 155, 163),
+                                      color: hasSelectedTasks
+                                          ? Colors.red
+                                          : Colors.black,
                                     ),
                                   ),
                                   Icon(
-                                    Icons.delete,
-                                    color: Color.fromARGB(255, 146, 155, 163),
+                                    hasSelectedTasks
+                                        ? Icons.delete
+                                        : Icons.select_all,
+                                    color: hasSelectedTasks
+                                        ? Colors.red
+                                        : Colors.black,
                                   ),
                                 ],
                               ),
@@ -178,12 +226,18 @@ class HomeScreen extends StatelessWidget {
 }
 
 class TaskWidget extends StatelessWidget {
-  const TaskWidget({
+  TaskWidget({
     super.key,
     required this.task,
     required this.box,
     required this.taskIndex,
   });
+
+  Color get priorityColor => switch (task.priority) {
+    Priority.low => Colors.blue,
+    Priority.medium => Colors.orange,
+    Priority.high => Colors.red,
+  };
 
   final Task task;
   final Box<Task> box;
@@ -193,11 +247,16 @@ class TaskWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     ThemeData themeData = Theme.of(context);
 
+    print('Task: ${task.naem}');
+    print('Priority: ${task.priority}');
+    print('Color: $priorityColor');
+
     return Container(
       height: 84,
       decoration: BoxDecoration(
-        color: themeData.colorScheme.surface,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(4),
+        color: Colors.blueGrey[50],
+        border: Border(right: BorderSide(color: priorityColor, width: 4)),
       ),
       child: Row(
         children: [

@@ -13,7 +13,7 @@ class TaskAdapter extends TypeAdapter<Task> {
   @override
   Task read(BinaryReader reader) {
     final numOfFields = reader.readByte();
-    dynamic field0, field1, field2;
+    dynamic field0, field1, field2, field3;
     for (var i = 0; i < numOfFields; i++) {
       switch (reader.readByte()) {
         case 0:
@@ -22,6 +22,8 @@ class TaskAdapter extends TypeAdapter<Task> {
           field1 = reader.read();
         case 2:
           field2 = reader.read();
+        case 3:
+          field3 = reader.read();
         default:
           reader.read();
       }
@@ -29,19 +31,22 @@ class TaskAdapter extends TypeAdapter<Task> {
     return Task()
       ..naem = field0 as String
       ..isCompleted = field1 as bool
-      ..priority = field2 as Priority;
+      ..priority = field2 as Priority
+      ..isDeleted = field3 as bool;
   }
 
   @override
   void write(BinaryWriter writer, Task obj) {
     writer
-      ..writeByte(3)
+      ..writeByte(4)
       ..writeByte(0)
       ..write(obj.naem)
       ..writeByte(1)
       ..write(obj.isCompleted)
       ..writeByte(2)
-      ..write(obj.priority);
+      ..write(obj.priority)
+      ..writeByte(3)
+      ..write(obj.isDeleted);
   }
 
   @override
