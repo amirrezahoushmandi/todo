@@ -32,199 +32,341 @@ class _HomeScreenState extends State<HomeScreen> {
     final themeData = Theme.of(context);
 
     return Scaffold(
+      backgroundColor: const Color(0xffEDE8FF),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: const Color(0xff794CFF).withOpacity(0.85),
+        elevation: 8,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(25),
+          side: BorderSide(color: Colors.white.withOpacity(0.6), width: 1.5),
+        ),
         onPressed: () {
           Navigator.of(context)
               .push(MaterialPageRoute(builder: (context) => EditTaskScreen()));
         },
-        label: Row(children: [Text('Add New Task'), Icon(Icons.add)]),
-      ),
-      body: SafeArea(
-        top: false,
-        child: Column(
+        label: const Row(
           children: [
-            Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    themeData.colorScheme.primary,
-                    themeData.colorScheme.primaryContainer,
-                  ],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                ),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(33, 40, 33, 20),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'To Do List',
-                          style: themeData.textTheme.headlineSmall?.copyWith(
-                            color: Colors.white,
-                          ),
-                        ),
-                        Row(
-                          children: [
-                            IconButton(
-                              onPressed: () {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) => const TrashScreen(),
-                                  ),
-                                );
-                              },
-                              icon: const Icon(
-                                Icons.delete_outline,
-                                color: Colors.white,
-                              ),
-                            ),
-                            const Icon(Icons.share, color: Colors.white),
-                          ],
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 15),
-                    Container(
-                      height: 43,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(30),
-                        color: Colors.white,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 20,
-                          ),
-                        ],
-                      ),
-                      child: TextField(
-                        decoration: InputDecoration(
-                          hintText: 'Search tasks...',
-                          hintStyle: TextStyle(color: Colors.grey.shade500),
-                          border: InputBorder.none,
-                          prefixIcon: Icon(
-                            Icons.search,
-                            color: Colors.grey.shade500,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+            Text(
+              'Add New Task',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
               ),
             ),
-            Expanded(
-              child: ValueListenableBuilder<Box<Task>>(
-                valueListenable: box.listenable(),
-                builder: (context, box, child) {
-                  final tasks = box.values
-                      .where((task) => !task.isDeleted)
-                      .toList();
+            SizedBox(width: 8),
+            Icon(Icons.add, color: Colors.white),
+          ],
+        ),
+      ),
+      body: Stack(
+        children: [
+          // Background
+          Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Color(0xffE5DCFF),
+                  Color(0xffF5F1FF),
+                  Color(0xffDCD0FF),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+          ),
 
-                  return ListView.separated(
-                    separatorBuilder: (context, index) {
-                      return SizedBox(height: 20);
-                    },
-                    padding: EdgeInsets.fromLTRB(16, 16, 16, 100),
-                    itemCount: tasks.length + 1,
-                    itemBuilder: (context, index) {
-                      if (index == 0) {
-                        return Row(
+          // Background decorations
+          Positioned(
+            top: 100,
+            left: -60,
+            child: _blurCircle(const Color(0xffA88AFF), 180),
+          ),
+
+          Positioned(
+            top: 400,
+            right: -70,
+            child: _blurCircle(const Color(0xffB9A5FF), 200),
+          ),
+
+          Positioned(
+            bottom: 30,
+            left: 80,
+            child: _blurCircle(const Color(0xffD1C2FF), 150),
+          ),
+
+          SafeArea(
+            top: false,
+            child: Column(
+              children: [
+                // Header
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 36, 16, 12),
+                  child: GlassContainer(
+                    radius: 28,
+                    opacity: 0.30,
+                    padding: const EdgeInsets.fromLTRB(20, 25, 20, 20),
+                    child: Column(
+                      children: [
+                        Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            Text(
+                              'To Do List',
+                              style: themeData.textTheme.headlineSmall
+                                  ?.copyWith(
+                                    color: const Color(0xff302052),
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                            ),
+                            Row(
                               children: [
-                                Padding(
-                                  padding: const EdgeInsets.all(8.0),
-                                  child: Text(
-                                    'Today',
-                                    style: themeData.textTheme.bodyLarge,
+                                IconButton(
+                                  onPressed: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            const TrashScreen(),
+                                      ),
+                                    );
+                                  },
+                                  icon: const Icon(
+                                    Icons.delete_outline,
+                                    color: Color(0xff493477),
                                   ),
                                 ),
-                                Container(
-                                  decoration: BoxDecoration(
-                                    color: Colors.deepPurpleAccent,
-                                    borderRadius: BorderRadius.circular(1.0),
-                                  ),
-                                  width: 70,
-                                  height: 3,
-                                  margin: EdgeInsets.only(top: 2),
+                                const Icon(
+                                  Icons.share,
+                                  color: Color(0xff493477),
                                 ),
                               ],
                             ),
-                            MaterialButton(
-                              onPressed: () async {
-                                if (!hasSelectedTasks) {
-                                  for (final task in tasks) {
-                                    task.isCompleted = true;
-                                    await task.save();
-                                  }
-                                } else {
-                                  final tasksToDelete = box.values
-                                      .where(
-                                        (task) =>
-                                            task.isCompleted && !task.isDeleted,
-                                      )
-                                      .toList();
+                          ],
+                        ),
 
-                                  for (final task in tasksToDelete) {
-                                    task.isDeleted = true;
-                                    await task.save();
-                                  }
-                                }
-                              },
-                              color: Color(0xffEAEFF5),
-                              elevation: 2,
+                        const SizedBox(height: 18),
+
+                        // Search
+                        GlassContainer(
+                          radius: 30,
+                          opacity: 0.65,
+                          padding: EdgeInsets.zero,
+                          child: TextField(
+                            decoration: InputDecoration(
+                              hintText: 'Search tasks...',
+                              hintStyle: TextStyle(color: Colors.grey.shade600),
+                              prefixIcon: Icon(
+                                Icons.search,
+                                color: Colors.grey.shade600,
+                              ),
+                              border: InputBorder.none,
+                              contentPadding: const EdgeInsets.symmetric(
+                                vertical: 13,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // Tasks
+                Expanded(
+                  child: ValueListenableBuilder<Box<Task>>(
+                    valueListenable: box.listenable(),
+                    builder: (context, box, child) {
+                      final tasks = box.values
+                          .where((task) => !task.isDeleted)
+                          .toList();
+
+                      return ListView.separated(
+                        separatorBuilder: (context, index) {
+                          return const SizedBox(height: 14);
+                        },
+                        padding: const EdgeInsets.fromLTRB(18, 12, 18, 110),
+                        itemCount: tasks.length + 1,
+                        itemBuilder: (context, index) {
+                          if (index == 0) {
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 5,
+                                vertical: 8,
+                              ),
                               child: Row(
-                                spacing: 8,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text(
-                                    hasSelectedTasks ? 'Delete' : 'Select All',
-                                    style: TextStyle(
-                                      color: hasSelectedTasks
-                                          ? Colors.red
-                                          : Colors.black,
-                                    ),
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Today',
+                                        style: themeData.textTheme.titleLarge
+                                            ?.copyWith(
+                                              color: const Color(0xff302052),
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                      ),
+                                      Container(
+                                        width: 55,
+                                        height: 4,
+                                        margin: const EdgeInsets.only(top: 5),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xff794CFF),
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  Icon(
-                                    hasSelectedTasks
-                                        ? Icons.delete
-                                        : Icons.select_all,
-                                    color: hasSelectedTasks
-                                        ? Colors.red
-                                        : Colors.black,
+
+                                  // Select All / Delete
+                                  GlassContainer(
+                                    radius: 18,
+                                    opacity: 0.65,
+                                    padding: EdgeInsets.zero,
+                                    child: MaterialButton(
+                                      elevation: 0,
+                                      onPressed: () async {
+                                        if (!hasSelectedTasks) {
+                                          for (final task in tasks) {
+                                            task.isCompleted = true;
+                                            await task.save();
+                                          }
+                                        } else {
+                                          final tasksToDelete = box.values
+                                              .where(
+                                                (task) =>
+                                                    task.isCompleted &&
+                                                    !task.isDeleted,
+                                              )
+                                              .toList();
+
+                                          for (final task in tasksToDelete) {
+                                            task.isDeleted = true;
+                                            await task.save();
+                                          }
+                                        }
+                                      },
+                                      child: Row(
+                                        children: [
+                                          Text(
+                                            hasSelectedTasks
+                                                ? 'Delete'
+                                                : 'Select All',
+                                            style: TextStyle(
+                                              color: hasSelectedTasks
+                                                  ? Colors.red
+                                                  : const Color(0xff493477),
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Icon(
+                                            hasSelectedTasks
+                                                ? Icons.delete_outline
+                                                : Icons.select_all,
+                                            color: hasSelectedTasks
+                                                ? Colors.red
+                                                : const Color(0xff493477),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   ),
                                 ],
                               ),
-                            ),
-                          ],
-                        );
-                      } else {
-                        final task = tasks[index - 1];
-                        return TaskWidget(
-                          task: task,
-                          box: box,
-                          taskIndex: index - 1,
-                        );
-                      }
+                            );
+                          } else {
+                            final task = tasks[index - 1];
+
+                            return TaskWidget(
+                              task: task,
+                              box: box,
+                              taskIndex: index - 1,
+                            );
+                          }
+                        },
+                      );
                     },
-                  );
-                },
-              ),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _blurCircle(Color color, double size) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: color.withOpacity(0.35),
+        boxShadow: [
+          BoxShadow(
+            color: color.withOpacity(0.3),
+            blurRadius: 70,
+            spreadRadius: 20,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// Liquid Glass Container
+class GlassContainer extends StatelessWidget {
+  const GlassContainer({
+    super.key,
+    required this.child,
+    this.radius = 20,
+    this.opacity = 0.4,
+    this.padding = const EdgeInsets.all(12),
+  });
+
+  final Widget child;
+  final double radius;
+  final double opacity;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          padding: padding,
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(opacity),
+            borderRadius: BorderRadius.circular(radius),
+            border: Border.all(
+              color: Colors.white.withOpacity(0.8),
+              width: 1.3,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xff7050B5).withOpacity(0.08),
+                blurRadius: 18,
+                offset: const Offset(0, 7),
+              ),
+            ],
+          ),
+          child: child,
         ),
       ),
     );
   }
 }
 
+// Task Widget
 class TaskWidget extends StatelessWidget {
   TaskWidget({
     super.key,
@@ -233,52 +375,63 @@ class TaskWidget extends StatelessWidget {
     required this.taskIndex,
   });
 
+  final Task task;
+  final Box<Task> box;
+  final int taskIndex;
+
   Color get priorityColor => switch (task.priority) {
     Priority.low => Colors.blue,
     Priority.medium => Colors.orange,
     Priority.high => Colors.red,
   };
 
-  final Task task;
-  final Box<Task> box;
-  final int taskIndex;
-
   @override
   Widget build(BuildContext context) {
-    ThemeData themeData = Theme.of(context);
-
-    print('Task: ${task.naem}');
-    print('Priority: ${task.priority}');
-    print('Color: $priorityColor');
-
-    return Container(
-      height: 84,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(4),
-        color: Colors.blueGrey[50],
-        border: Border(right: BorderSide(color: priorityColor, width: 4)),
-      ),
-      child: Row(
-        children: [
-          Checkbox(
-            value: task.isCompleted,
-            onChanged: (value) async {
-              task.isCompleted = value ?? false;
-              await task.save();
-            },
-          ),
-          Expanded(
-            child: Text(
-              task.naem,
-              style: TextStyle(
-                fontSize: 13,
-                decoration: task.isCompleted
-                    ? TextDecoration.lineThrough
-                    : TextDecoration.none,
+    return GlassContainer(
+      radius: 20,
+      opacity: 0.65,
+      padding: EdgeInsets.zero,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 82),
+        decoration: BoxDecoration(
+          border: Border(right: BorderSide(color: priorityColor, width: 5)),
+        ),
+        child: Row(
+          children: [
+            Checkbox(
+              activeColor: const Color(0xff794CFF),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(5),
+              ),
+              value: task.isCompleted,
+              onChanged: (value) async {
+                task.isCompleted = value ?? false;
+                await task.save();
+              },
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 16,
+                  horizontal: 8,
+                ),
+                child: Text(
+                  task.naem,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: const Color(0xff302052),
+                    fontWeight: FontWeight.w500,
+                    decoration: task.isCompleted
+                        ? TextDecoration.lineThrough
+                        : TextDecoration.none,
+                  ),
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
