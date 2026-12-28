@@ -1,3 +1,4 @@
+
 // ignore_for_file: unused_element
 
 import 'dart:ui';
@@ -20,10 +21,14 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  String searchQuery = '';
+
   bool get hasSelectedTasks {
     final box = Hive.box<Task>(taskBoxName);
 
-    return box.values.any((task) => task.isCompleted && !task.isDeleted);
+    return box.values.any(
+      (task) => task.isCompleted && !task.isDeleted,
+    );
   }
 
   @override
@@ -33,17 +38,24 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       backgroundColor: const Color(0xffEDE8FF),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButtonLocation:
+          FloatingActionButtonLocation.centerFloat,
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: const Color(0xff794CFF).withOpacity(0.85),
         elevation: 8,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(25),
-          side: BorderSide(color: Colors.white.withOpacity(0.6), width: 1.5),
+          side: BorderSide(
+            color: Colors.white.withOpacity(0.6),
+            width: 1.5,
+          ),
         ),
         onPressed: () {
-          Navigator.of(context)
-              .push(MaterialPageRoute(builder: (context) => EditTaskScreen()));
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => EditTaskScreen(),
+            ),
+          );
         },
         label: const Row(
           children: [
@@ -80,19 +92,28 @@ class _HomeScreenState extends State<HomeScreen> {
           Positioned(
             top: 100,
             left: -60,
-            child: _blurCircle(const Color(0xffA88AFF), 180),
+            child: _blurCircle(
+              const Color(0xffA88AFF),
+              150,
+            ),
           ),
 
           Positioned(
             top: 400,
-            right: -70,
-            child: _blurCircle(const Color(0xffB9A5FF), 200),
+            right: -80,
+            child: _blurCircle(
+              const Color(0xffB9A5FF),
+              200,
+            ),
           ),
 
           Positioned(
-            bottom: 30,
+            bottom: 40,
             left: 80,
-            child: _blurCircle(const Color(0xffD1C2FF), 150),
+            child: _blurCircle(
+              const Color(0xffD1C2FF),
+              130,
+            ),
           ),
 
           SafeArea(
@@ -101,23 +122,34 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 // Header
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 36, 16, 12),
+                  padding: const EdgeInsets.fromLTRB(
+                    16,
+                    36,
+                    16,
+                    12,
+                  ),
                   child: GlassContainer(
                     radius: 28,
                     opacity: 0.30,
-                    padding: const EdgeInsets.fromLTRB(20, 25, 20, 20),
+                    padding: const EdgeInsets.fromLTRB(
+                      20,
+                      25,
+                      20,
+                      20,
+                    ),
                     child: Column(
                       children: [
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          mainAxisAlignment:
+                              MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
                               'To Do List',
                               style: themeData.textTheme.headlineSmall
                                   ?.copyWith(
-                                    color: const Color(0xff302052),
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                color: const Color(0xff302052),
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                             Row(
                               children: [
@@ -152,15 +184,23 @@ class _HomeScreenState extends State<HomeScreen> {
                           opacity: 0.65,
                           padding: EdgeInsets.zero,
                           child: TextField(
+                            onChanged: (value) {
+                              setState(() {
+                                searchQuery = value.toLowerCase();
+                              });
+                            },
                             decoration: InputDecoration(
                               hintText: 'Search tasks...',
-                              hintStyle: TextStyle(color: Colors.grey.shade600),
+                              hintStyle: TextStyle(
+                                color: Colors.grey.shade600,
+                              ),
                               prefixIcon: Icon(
                                 Icons.search,
                                 color: Colors.grey.shade600,
                               ),
                               border: InputBorder.none,
-                              contentPadding: const EdgeInsets.symmetric(
+                              contentPadding:
+                                  const EdgeInsets.symmetric(
                                 vertical: 13,
                               ),
                             ),
@@ -171,20 +211,28 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
 
-                // Tasks
+                // Tasks with Stream
                 Expanded(
-                  child: ValueListenableBuilder<Box<Task>>(
-                    valueListenable: box.listenable(),
-                    builder: (context, box, child) {
-                      final tasks = box.values
-                          .where((task) => !task.isDeleted)
-                          .toList();
+                  child: StreamBuilder<BoxEvent>(
+                    stream: box.watch(),
+                    builder: (context, snapshot) {
+                      final tasks = box.values.where((task) {
+                        return !task.isDeleted &&
+                            task.naem.toLowerCase().contains(
+                                  searchQuery,
+                                );
+                      }).toList();
 
                       return ListView.separated(
                         separatorBuilder: (context, index) {
                           return const SizedBox(height: 14);
                         },
-                        padding: const EdgeInsets.fromLTRB(18, 12, 18, 110),
+                        padding: const EdgeInsets.fromLTRB(
+                          18,
+                          12,
+                          18,
+                          110,
+                        ),
                         itemCount: tasks.length + 1,
                         itemBuilder: (context, index) {
                           if (index == 0) {
@@ -203,21 +251,27 @@ class _HomeScreenState extends State<HomeScreen> {
                                     children: [
                                       Text(
                                         'Today',
-                                        style: themeData.textTheme.titleLarge
+                                        style: themeData
+                                            .textTheme.titleLarge
                                             ?.copyWith(
-                                              color: const Color(0xff302052),
-                                              fontWeight: FontWeight.bold,
-                                            ),
+                                          color: const Color(
+                                            0xff302052,
+                                          ),
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
                                       Container(
                                         width: 55,
                                         height: 4,
-                                        margin: const EdgeInsets.only(top: 5),
+                                        margin: const EdgeInsets.only(
+                                          top: 5,
+                                        ),
                                         decoration: BoxDecoration(
-                                          color: const Color(0xff794CFF),
-                                          borderRadius: BorderRadius.circular(
-                                            10,
+                                          color: const Color(
+                                            0xff794CFF,
                                           ),
+                                          borderRadius:
+                                              BorderRadius.circular(10),
                                         ),
                                       ),
                                     ],
@@ -237,15 +291,16 @@ class _HomeScreenState extends State<HomeScreen> {
                                             await task.save();
                                           }
                                         } else {
-                                          final tasksToDelete = box.values
-                                              .where(
-                                                (task) =>
-                                                    task.isCompleted &&
-                                                    !task.isDeleted,
-                                              )
-                                              .toList();
+                                          final tasksToDelete =
+                                              box.values
+                                                  .where(
+                                            (task) =>
+                                                task.isCompleted &&
+                                                !task.isDeleted,
+                                          ).toList();
 
-                                          for (final task in tasksToDelete) {
+                                          for (final task
+                                              in tasksToDelete) {
                                             task.isDeleted = true;
                                             await task.save();
                                           }
@@ -260,8 +315,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                             style: TextStyle(
                                               color: hasSelectedTasks
                                                   ? Colors.red
-                                                  : const Color(0xff493477),
-                                              fontWeight: FontWeight.w600,
+                                                  : const Color(
+                                                      0xff493477,
+                                                    ),
+                                              fontWeight:
+                                                  FontWeight.w600,
                                             ),
                                           ),
                                           const SizedBox(width: 8),
@@ -271,7 +329,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                                 : Icons.select_all,
                                             color: hasSelectedTasks
                                                 ? Colors.red
-                                                : const Color(0xff493477),
+                                                : const Color(
+                                                    0xff493477,
+                                                  ),
                                           ),
                                         ],
                                       ),
@@ -341,7 +401,10 @@ class GlassContainer extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        filter: ImageFilter.blur(
+          sigmaX: 18,
+          sigmaY: 18,
+        ),
         child: Container(
           padding: padding,
           decoration: BoxDecoration(
@@ -380,10 +443,10 @@ class TaskWidget extends StatelessWidget {
   final int taskIndex;
 
   Color get priorityColor => switch (task.priority) {
-    Priority.low => Colors.blue,
-    Priority.medium => Colors.orange,
-    Priority.high => Colors.red,
-  };
+        Priority.low => Colors.blue,
+        Priority.medium => Colors.orange,
+        Priority.high => Colors.red,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -392,9 +455,16 @@ class TaskWidget extends StatelessWidget {
       opacity: 0.65,
       padding: EdgeInsets.zero,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 82),
+        constraints: const BoxConstraints(
+          minHeight: 82,
+        ),
         decoration: BoxDecoration(
-          border: Border(right: BorderSide(color: priorityColor, width: 5)),
+          border: Border(
+            right: BorderSide(
+              color: priorityColor,
+              width: 5,
+            ),
+          ),
         ),
         child: Row(
           children: [
@@ -436,3 +506,4 @@ class TaskWidget extends StatelessWidget {
     );
   }
 }
+ 
