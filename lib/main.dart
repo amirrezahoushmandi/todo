@@ -4,20 +4,24 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_ce_flutter/adapters.dart';
 import 'package:todo/data.dart';
 import 'package:todo/home_screen.dart';
+import 'package:todo/repositories/task_repository.dart';
 
 const String taskBoxName = 'tasks';
+
 void main() async {
   await Hive.initFlutter();
   Hive.registerAdapter(TaskAdapter());
   Hive.registerAdapter(PriorityAdapter());
   await Hive.openBox<Task>(taskBoxName);
+
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light, // Android
-      statusBarBrightness: Brightness.dark, // iOS
+      statusBarIconBrightness: Brightness.light,
+      statusBarBrightness: Brightness.dark,
     ),
   );
+
   runApp(const MyApp());
 }
 
@@ -52,8 +56,7 @@ class MyApp extends StatelessWidget {
           iconTheme: IconThemeData(color: Colors.white),
         ),
       ),
-
-      home: HomeScreen(),
+      home: HomeScreen(repository: TaskRepository(Hive.box<Task>(taskBoxName))),
     );
   }
 }
